@@ -10,8 +10,8 @@ import kotlinx.serialization.Serializable
  * @param mcid プレイヤーの Minecraft ID
  * @param platform プレイヤーのプラットフォーム
  * @param type 処罰の種類
- * @param serverId 処罰が発行されたサーバーの ID
- * @param serverName 処罰が発行されたサーバーの名前
+ * @param communityId 処罰が発行されたコミュニティの ID
+ * @param communityName 処罰が発行されたコミュニティの名前
  * @param reason 処罰の理由
  * @param details 処罰の詳細（任意）
  * @param issuedAt 処罰が発行された日時（ISO 8601 形式）
@@ -24,10 +24,16 @@ data class Punishment(
     val mcid: String,
     val platform: Platform,
     val type: PunishmentType,
-    val serverId: Int,
-    val serverName: String,
+    val communityId: Int,
+    val communityName: String,
     val reason: String,
     val details: String? = null,
     val issuedAt: String,
     val issuedByAdminId: Long? = null,
+)
+
+@Serializable
+data class PunishmentListResponse(
+    val items: List<Punishment>,
+    val total: Long,
 )

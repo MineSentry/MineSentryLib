@@ -2,6 +2,7 @@ package com.minesentry.lib
 
 import com.minesentry.lib.model.CheckResponse
 import com.minesentry.lib.model.CommunityCheckResponse
+import com.minesentry.lib.model.CommunityStatusResponse
 import com.minesentry.lib.model.ErrorResponse
 import com.minesentry.lib.model.Punishment
 import com.minesentry.lib.model.PunishmentListResponse
@@ -79,6 +80,46 @@ class MineSentryClient(
      */
     fun getCommunityPunishment(id: Long): Punishment =
         get("/v1/community/punishments/$id", Punishment.serializer(), authenticated = true)
+
+    /** コミュニティ API キーが config に設定されているか */
+    fun isCommunityConfigured(): Boolean = !communityApiKey.isNullOrBlank()
+
+    /**
+     * コミュニティ API キーの有効性と紐づくコミュニティ情報を取得する。
+     * キー未設定時は [IllegalStateException]。
+     */
+    fun getCommunityStatus(): CommunityStatusResponse =
+        get("/v1/community/status", CommunityStatusResponse.serializer(), authenticated = true)
+
+    private val probeUuid = "00000000-0000-0000-0000-000000000000"
+
+    /** API 接続とコミュニティ機能の利用可否を確認する */
+    fun probeStatus(): PluginStatus {
+        val (apiReachable, apiError) = runCatching { check(uuid = probeUuid) }.fold(
+            onSuccess = { true to null },
+            onFailure = { false to (it.message ?: it.javaClass.simpleName) },
+        )
+        if (!isCommunityConfigured()) {
+            return PluginStatus(
+                apiReachable = apiReachable,
+                apiError = apiError,
+                communityConfigured = false,
+                communityAvailable = false,
+            )
+        }
+        val (community, communityError) = runCatching { getCommunityStatus() }.fold(
+            onSuccess = { it to null },
+            onFailure = { null to (it.message ?: it.javaClass.simpleName) },
+        )
+        return PluginStatus(
+            apiReachable = apiReachable,
+            apiError = apiError,
+            communityConfigured = true,
+            communityAvailable = community != null,
+            community = community,
+            communityError = communityError,
+        )
+    }
 
     private fun playerQuery(uuid: String?, name: String?): String =
         buildList {

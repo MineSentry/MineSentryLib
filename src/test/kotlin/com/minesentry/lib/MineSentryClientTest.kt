@@ -2,6 +2,7 @@ package com.minesentry.lib
 
 import com.minesentry.lib.model.CheckResponse
 import com.minesentry.lib.model.CommunityCheckResponse
+import com.minesentry.lib.model.CommunityStatusResponse
 import com.minesentry.lib.model.ErrorResponse
 import com.minesentry.lib.model.Platform
 import com.minesentry.lib.model.PunishmentListResponse
@@ -83,6 +84,21 @@ class MineSentryClientTest {
         val body = """{"error":"not_found","message":"Punishment not found"}"""
         val result = json.decodeFromString(ErrorResponse.serializer(), body)
         assertEquals("not_found", result.error)
+    }
+
+    @Test
+    fun `CommunityStatusResponse をデシリアライズできる`() {
+        val body = """{"communityId":1,"communityName":"Test Community"}"""
+        val result = json.decodeFromString(CommunityStatusResponse.serializer(), body)
+        assertEquals(1, result.communityId)
+        assertEquals("Test Community", result.communityName)
+    }
+
+    @Test
+    fun `probeStatus は API キー未設定で communityConfigured が false`() {
+        val client = MineSentryClient("http://localhost:8081")
+        // ponytail: 接続は失敗するが community 未設定の判定だけ見る
+        assertFalse(client.probeStatus().communityConfigured)
     }
 
     @Test

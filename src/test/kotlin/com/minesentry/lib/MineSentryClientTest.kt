@@ -57,6 +57,33 @@ class MineSentryClientTest {
     }
 
     @Test
+    fun `タグ付きの CommunityCheckResponse をデシリアライズできる`() {
+        val body = """
+            {
+              "banned": true,
+              "activeGbans": [{
+                "id": 3, "type": "WARN", "reason": "荒らし", "communityId": 1, "communityName": "Test",
+                "issuedAt": "2026-01-01T00:00:00Z",
+                "tags": [{"id": 1, "key": "GRIEFING", "name": "荒らし"}]
+              }],
+              "activeWarns": []
+            }
+        """.trimIndent()
+        val result = json.decodeFromString(CommunityCheckResponse.serializer(), body)
+        val gban = result.activeGbans.single()
+        assertEquals(PunishmentType.WARN, gban.type)
+        assertEquals("GRIEFING", gban.tags.single().key)
+    }
+
+    @Test
+    fun `タグなしの旧レスポンスでも PunishmentSummary を読める`() {
+        val body = """{"banned":false,"activeGbans":[{"id":1,"reason":"r","communityId":1,"communityName":"c","issuedAt":"t"}]}"""
+        val summary = json.decodeFromString(CheckResponse.serializer(), body).activeGbans.single()
+        assertNull(summary.type)
+        assertTrue(summary.tags.isEmpty())
+    }
+
+    @Test
     fun `PunishmentListResponse をデシリアライズできる`() {
         val body = """
             {

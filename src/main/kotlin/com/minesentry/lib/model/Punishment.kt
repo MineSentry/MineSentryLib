@@ -16,6 +16,7 @@ import kotlinx.serialization.Serializable
  * @param details 処罰の詳細（任意）
  * @param issuedAt 処罰が発行された日時（ISO 8601 形式）
  * @param issuedByAdminId 処罰を発行した管理者の ID（任意）
+ * @param tags 処罰に付いたタグ
  */
 @Serializable
 data class Punishment(
@@ -30,6 +31,7 @@ data class Punishment(
     val details: String? = null,
     val issuedAt: String,
     val issuedByAdminId: Long? = null,
+    val tags: List<PunishmentTag> = emptyList(),
 )
 
 @Serializable
